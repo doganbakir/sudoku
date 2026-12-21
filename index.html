@@ -120,6 +120,7 @@
   .rk .sc{display:inline-block}
   .rk.flash{animation:rkflash .9s ease-out}
   @keyframes rkflash{0%{box-shadow:0 0 0 0 #ffc107}40%{box-shadow:0 0 22px 8px #ffc107cc;background:#ffe08266}100%{box-shadow:0 0 0 0 #ffc10000}}
+  .rk .lv{flex:none;font-size:12px;opacity:.75;background:var(--card);border-radius:8px;padding:2px 6px;font-weight:600}
   .rk .dot{font-size:11px;flex:none;margin-right:-2px}
   .rk .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rk .sc{flex:none;font-variant-numeric:tabular-nums}
@@ -180,6 +181,14 @@
   <button class="primary" id="btnRetry" data-i18n="retry"></button>
 </div></div>
 
+<!-- Yeniden başlatma onayı -->
+<div class="overlay" id="resetOv"><div class="modal">
+  <h2>🔄</h2>
+  <p id="resetText" style="font-size:16px;margin:8px 0 14px;white-space:pre-line"></p>
+  <button class="primary" id="resetYes" data-i18n="resetYes"></button>
+  <button class="primary alt" id="resetNo" data-i18n="buyCancel" style="margin-top:8px"></button>
+</div></div>
+
 <!-- İpucu satın alma onayı -->
 <div class="overlay" id="buyOv"><div class="modal">
   <h2>💡 🛒</h2>
@@ -193,6 +202,8 @@
   <h2 data-i18n="nameTitle"></h2>
   <p data-i18n="nameText" style="font-size:14px;opacity:.85;margin:6px 0 12px"></p>
   <input class="field" id="nameInp" maxlength="14" autocomplete="off" style="text-align:center">
+  <h3 data-i18n="nameFig" style="margin-top:14px"></h3>
+  <div class="chips" id="nameSkins" style="justify-content:center"></div>
   <button class="primary" id="nameOk" data-i18n="nameOk" style="margin-top:14px"></button>
 </div></div>
 
@@ -243,7 +254,7 @@
 </div></div>
 
 <script>
-const VERSION='1.13.0';
+const VERSION='1.14.0';
 // GitHub'a yüklediğin adresi buraya yaz (ör. 'https://KULLANICI.github.io/REPO/' ya da ham dosya adresi).
 // GitHub Pages'ten açılıyorsa boş bırakılabilir: oyun kendi adresini kontrol eder.
 const UPDATE_URL='';
@@ -270,7 +281,7 @@ const I18N={
   accent:'Tema rengi',palette:'Bölge renkleri',palVivid:'Canlı',palPastel:'Pastel',icon:'Figür',
   autoX:'Otomatik ✕ (tavuk koyunca engellenen kareleri işaretle)',on:'Açık',off:'Kapalı',
   accPeach:'Şeftali',accRose:'Gül',accSun:'Güneş',accTeal:'Turkuaz',accSlate:'Arduvaz',voiceNatChip:'🎙 Doğal (erkek)',voiceLivChip:'🎙 Coşkulu (erkek)',recTitle:'🎤 Kendi sesin',recHelp:'Gerçek bir "Waaahnsinn!" için kendin ya da Alman bir arkadaşın kaydet. Kayıt varsa her zaman o çalar. 🎤 kaydet (6 sn, tekrar dokun = dur) · 📁 dosya seç · ▶ dinle · 🗑 sil',recEnd:'Bölüm sonu',recNo:'İpucu bitti',recNoMic:'Bu tarayıcıda mikrofon yok. 📁 ile telefondaki bir ses dosyasını seçebilirsin.',recDenied:'Mikrofon izni verilmedi.',recSaved:'✅ Kaydedildi',recBig:'Kayıt çok büyük/kaydedilemedi (max ~1 MB).',recSlot:'Cümle {0}',accOcean:'Okyanus',accForest:'Orman',accGrape:'Üzüm',
-  changelog:'Sürüm notları',itmBase:'Bölüm geçildi ({0})',itmStreak:'🔥 {0} üst üste {1}',itmTime:'⏱ Süre bonusu {0} / {1}',itmTimeMiss:'⏱ {0} (hedef {1} aşıldı)',prevBest:'Önceki en iyi düşüldü',buyAsk:'1 ipucu için {0} harcansın mı?\nBakiyen: {1}',buyYes:'Evet, satın al',buyCancel:'Vazgeç',scoreTotal:'Toplam: {0}',buyNo:'İpucu için {0} gerekiyor',ptsUp:'⬆️ Bu bölümde yeni en iyi: {0} → {1}',ptsKeep:'Kazanç değişmedi (bu bölümdeki en iyi: {0})',rankAhead:'önünde {0}: {1} fazla',rank:'🏆 Sıralama',updTitle:'🔄 Yeni sürüm {0} hazır!',updBtn:'Şimdi güncelle',updFile:'Yeni sürümü aç',hintCap:'Bu bölümde en fazla {0} ipucu kullanılabilir',rankOn:'🟢 {0} oyunda',rankOn1:'Şu an oyunda',adminKick:'"{0}" listeden silinsin ve yasaklansın mı?',adminBanned:'Yasaklılar (♻ = geri al)',adminOff:'Admin modundan çıkılsın mı?',nameTitle:'Adın ne?',nameText:'Bu ad sıralamada diğer oyuncularla birlikte görünecek. Sadece bir kez sorulur, sonra 🏆 bölümünden değiştirebilirsin.',nameOk:'Başla',rankSeen:'{0} diğer oyuncu görüldü',rankNow:'Sıralamada {0}. sıradasın ({1} oyuncu)',scoreBase:'⭐ +{0} puan ({1})',lost0:'hiç can gitmedi',lost1:'1 can gitti',lost2:'2 can gitti',streakLine:'🔥 {0} bölüm üst üste: +{1} bonus',noPts:'Bu bölümü daha önce geçmiştin: puan yok',buyOk:'🛒 +1 ipucu aldın!',rankName:'Adın',rankJoin:'Sıralamada görün',rankLeave:'Gizle',rankHint:'Herkese açık tek oda: oyunu açan ve katılan herkes ad ve tamamlanan bölüm sayısını görür. İnternet gerekir.',rankConn:'Bağlanıyor…',rankOnline:'🟢 Bağlı',rankOffline:'🔴 Bağlantı yok (internet?)',rankEmpty:'Henüz kimse yok.',rankDone:'{0} bölüm',rankFin:'🏁 500/500',rankJoined:'✅ Katıldın',rankHidden:'Gizlisin'
+  changelog:'Sürüm notları',itmBase:'Bölüm geçildi ({0})',itmStreak:'🔥 {0} üst üste {1}',itmTime:'⏱ Süre bonusu {0} / {1}',itmTimeMiss:'⏱ {0} (hedef {1} aşıldı)',prevBest:'Önceki en iyi düşüldü',buyAsk:'1 ipucu için {0} harcansın mı?\nBakiyen: {1}',buyYes:'Evet, satın al',buyCancel:'Vazgeç',scoreTotal:'Toplam: {0}',buyNo:'İpucu için {0} gerekiyor',ptsUp:'⬆️ Bu bölümde yeni en iyi: {0} → {1}',ptsKeep:'Kazanç değişmedi (bu bölümdeki en iyi: {0})',rankAhead:'önünde {0}: {1} fazla',rank:'🏆 Sıralama',nameFig:'Hangi figürle oynamak istersin?',lvShort:'Lv {0}',resetAsk:'Bölümü baştan başlatmak istediğine emin misin?\n(Kaybedilen canlar geri gelmez.)',resetYes:'Evet, baştan başla',updTitle:'🔄 Yeni sürüm {0} hazır!',updBtn:'Şimdi güncelle',updFile:'Yeni sürümü aç',hintCap:'Bu bölümde en fazla {0} ipucu kullanılabilir',rankOn:'🟢 {0} oyunda',rankOn1:'Şu an oyunda',adminKick:'"{0}" listeden silinsin ve yasaklansın mı?',adminBanned:'Yasaklılar (♻ = geri al)',adminOff:'Admin modundan çıkılsın mı?',nameTitle:'Adın ne?',nameText:'Bu ad sıralamada diğer oyuncularla birlikte görünecek. Sadece bir kez sorulur, sonra 🏆 bölümünden değiştirebilirsin.',nameOk:'Başla',rankSeen:'{0} diğer oyuncu görüldü',rankNow:'Sıralamada {0}. sıradasın ({1} oyuncu)',scoreBase:'⭐ +{0} puan ({1})',lost0:'hiç can gitmedi',lost1:'1 can gitti',lost2:'2 can gitti',streakLine:'🔥 {0} bölüm üst üste: +{1} bonus',noPts:'Bu bölümü daha önce geçmiştin: puan yok',buyOk:'🛒 +1 ipucu aldın!',rankName:'Adın',rankJoin:'Sıralamada görün',rankLeave:'Gizle',rankHint:'Herkese açık tek oda: oyunu açan ve katılan herkes ad ve tamamlanan bölüm sayısını görür. İnternet gerekir.',rankConn:'Bağlanıyor…',rankOnline:'🟢 Bağlı',rankOffline:'🔴 Bağlantı yok (internet?)',rankEmpty:'Henüz kimse yok.',rankDone:'{0} bölüm',rankFin:'🏁 500/500',rankJoined:'✅ Katıldın',rankHidden:'Gizlisin'
  },
  en:{
   level:'Level',time:'Time',easy:'Easy',mid:'Medium',hard:'Hard',
@@ -286,7 +297,7 @@ const I18N={
   accent:'Theme color',palette:'Region colors',palVivid:'Vivid',palPastel:'Pastel',icon:'Piece',
   autoX:'Auto ✕ (mark blocked cells when placing a chicken)',on:'On',off:'Off',
   accPeach:'Peach',accRose:'Rose',accSun:'Sun',accTeal:'Teal',accSlate:'Slate',voiceNatChip:'🎙 Natural (male)',voiceLivChip:'🎙 Lively (male)',recTitle:'🎤 Your own voice',recHelp:'For a real "Waaahnsinn!", record it yourself or have a German friend do it. A recording always wins. 🎤 record (6 s, tap again = stop) · 📁 pick file · ▶ play · 🗑 delete',recEnd:'Level end',recNo:'No hints',recNoMic:'No microphone in this browser. Use 📁 to pick an audio file from your phone.',recDenied:'Microphone permission denied.',recSaved:'✅ Saved',recBig:'Recording too big / could not save (max ~1 MB).',recSlot:'Phrase {0}',accOcean:'Ocean',accForest:'Forest',accGrape:'Grape',
-  changelog:'Release notes',itmBase:'Level cleared ({0})',itmStreak:'🔥 {0} in a row {1}',itmTime:'⏱ Time bonus {0} / {1}',itmTimeMiss:'⏱ {0} (target {1} missed)',prevBest:'Previous best deducted',buyAsk:'Spend {0} on 1 hint?\nYour balance: {1}',buyYes:'Yes, buy',buyCancel:'Cancel',scoreTotal:'Total: {0}',buyNo:'A hint costs {0}',ptsUp:'⬆️ New best for this level: {0} → {1}',ptsKeep:'Earnings unchanged (best for this level: {0})',rankAhead:'{0} is ahead by {1}',rank:'🏆 Ranking',updTitle:'🔄 New version {0} available!',updBtn:'Update now',updFile:'Open new version',hintCap:'At most {0} hints per level',rankOn:'🟢 {0} in game',rankOn1:'In game now',adminKick:'Remove and ban "{0}"?',adminBanned:'Banned (♻ = undo)',adminOff:'Leave admin mode?',nameTitle:'What is your name?',nameText:'This name appears in the ranking for other players. Asked only once; you can change it later under 🏆.',nameOk:'Start',rankSeen:'{0} other players seen',rankNow:'You are #{0} of {1} players',scoreBase:'⭐ +{0} points ({1})',lost0:'no life lost',lost1:'1 life lost',lost2:'2 lives lost',streakLine:'🔥 {0} levels in a row: +{1} bonus',noPts:'You already cleared this level: no points',buyOk:'🛒 +1 hint bought!',rankName:'Your name',rankJoin:'Show me in ranking',rankLeave:'Hide',rankHint:'One public room: everyone who joins sees your name and the number of levels you finished. Needs internet.',rankConn:'Connecting…',rankOnline:'🟢 Connected',rankOffline:'🔴 Not connected (internet?)',rankEmpty:'Nobody yet.',rankDone:'{0} levels',rankFin:'🏁 500/500',rankJoined:'✅ You joined',rankHidden:'You are hidden'
+  changelog:'Release notes',itmBase:'Level cleared ({0})',itmStreak:'🔥 {0} in a row {1}',itmTime:'⏱ Time bonus {0} / {1}',itmTimeMiss:'⏱ {0} (target {1} missed)',prevBest:'Previous best deducted',buyAsk:'Spend {0} on 1 hint?\nYour balance: {1}',buyYes:'Yes, buy',buyCancel:'Cancel',scoreTotal:'Total: {0}',buyNo:'A hint costs {0}',ptsUp:'⬆️ New best for this level: {0} → {1}',ptsKeep:'Earnings unchanged (best for this level: {0})',rankAhead:'{0} is ahead by {1}',rank:'🏆 Ranking',nameFig:'Which figure do you want to play with?',lvShort:'Lv {0}',resetAsk:'Are you sure you want to restart this level?\n(Lost lives do not come back.)',resetYes:'Yes, restart',updTitle:'🔄 New version {0} available!',updBtn:'Update now',updFile:'Open new version',hintCap:'At most {0} hints per level',rankOn:'🟢 {0} in game',rankOn1:'In game now',adminKick:'Remove and ban "{0}"?',adminBanned:'Banned (♻ = undo)',adminOff:'Leave admin mode?',nameTitle:'What is your name?',nameText:'This name appears in the ranking for other players. Asked only once; you can change it later under 🏆.',nameOk:'Start',rankSeen:'{0} other players seen',rankNow:'You are #{0} of {1} players',scoreBase:'⭐ +{0} points ({1})',lost0:'no life lost',lost1:'1 life lost',lost2:'2 lives lost',streakLine:'🔥 {0} levels in a row: +{1} bonus',noPts:'You already cleared this level: no points',buyOk:'🛒 +1 hint bought!',rankName:'Your name',rankJoin:'Show me in ranking',rankLeave:'Hide',rankHint:'One public room: everyone who joins sees your name and the number of levels you finished. Needs internet.',rankConn:'Connecting…',rankOnline:'🟢 Connected',rankOffline:'🔴 Not connected (internet?)',rankEmpty:'Nobody yet.',rankDone:'{0} levels',rankFin:'🏁 500/500',rankJoined:'✅ You joined',rankHidden:'You are hidden'
  },
  de:{
   level:'Level',time:'Zeit',easy:'Leicht',mid:'Mittel',hard:'Schwer',
@@ -302,10 +313,15 @@ const I18N={
   accent:'Themenfarbe',palette:'Regionsfarben',palVivid:'Kräftig',palPastel:'Pastell',icon:'Figur',
   autoX:'Auto-✕ (gesperrte Felder beim Setzen eines Huhns markieren)',on:'An',off:'Aus',
   accPeach:'Pfirsich',accRose:'Rose',accSun:'Sonne',accTeal:'Türkis',accSlate:'Schiefer',voiceNatChip:'🎙 Natürlich (männlich)',voiceLivChip:'🎙 Lebhaft (männlich)',recTitle:'🎤 Eigene Stimme',recHelp:'Für ein echtes "Waaahnsinn!" selbst aufnehmen oder einen deutschen Freund. Eine Aufnahme hat immer Vorrang. 🎤 aufnehmen (6 s, nochmal tippen = Stopp) · 📁 Datei wählen · ▶ abspielen · 🗑 löschen',recEnd:'Levelende',recNo:'Keine Tipps',recNoMic:'Kein Mikrofon in diesem Browser. Mit 📁 eine Audiodatei vom Handy wählen.',recDenied:'Mikrofon-Zugriff verweigert.',recSaved:'✅ Gespeichert',recBig:'Aufnahme zu groß / nicht speicherbar (max ~1 MB).',recSlot:'Satz {0}',accOcean:'Ozean',accForest:'Wald',accGrape:'Traube',
-  changelog:'Versionshinweise',itmBase:'Level geschafft ({0})',itmStreak:'🔥 {0} in Folge {1}',itmTime:'⏱ Zeitbonus {0} / {1}',itmTimeMiss:'⏱ {0} (Ziel {1} verpasst)',prevBest:'Bisherige Bestleistung abgezogen',buyAsk:'{0} für 1 Tipp ausgeben?\nDein Guthaben: {1}',buyYes:'Ja, kaufen',buyCancel:'Abbrechen',scoreTotal:'Gesamt: {0}',buyNo:'Ein Tipp kostet {0}',ptsUp:'⬆️ Neue Bestleistung für dieses Level: {0} → {1}',ptsKeep:'Verdienst unverändert (Best in diesem Level: {0})',rankAhead:'{0} ist {1} voraus',rank:'🏆 Rangliste',updTitle:'🔄 Neue Version {0} verfügbar!',updBtn:'Jetzt aktualisieren',updFile:'Neue Version öffnen',hintCap:'Höchstens {0} Tipps pro Level',rankOn:'🟢 {0} im Spiel',rankOn1:'Gerade im Spiel',adminKick:'"{0}" entfernen und sperren?',adminBanned:'Gesperrt (♻ = rückgängig)',adminOff:'Admin-Modus verlassen?',nameTitle:'Wie heißt du?',nameText:'Dieser Name erscheint in der Rangliste für andere Spieler. Wird nur einmal gefragt; später unter 🏆 änderbar.',nameOk:'Los',rankSeen:'{0} andere Spieler gesehen',rankNow:'Du bist Platz {0} von {1} Spielern',scoreBase:'⭐ +{0} Punkte ({1})',lost0:'kein Leben verloren',lost1:'1 Leben verloren',lost2:'2 Leben verloren',streakLine:'🔥 {0} Level in Folge: +{1} Bonus',noPts:'Level schon geschafft: keine Punkte',buyOk:'🛒 +1 Tipp gekauft!',rankName:'Dein Name',rankJoin:'In Rangliste zeigen',rankLeave:'Verstecken',rankHint:'Ein öffentlicher Raum: alle sehen Name und Anzahl geschaffter Level. Internet nötig.',rankConn:'Verbinde…',rankOnline:'🟢 Verbunden',rankOffline:'🔴 Keine Verbindung (Internet?)',rankEmpty:'Noch niemand.',rankDone:'{0} Level',rankFin:'🏁 500/500',rankHidden:'Du bist versteckt',rankJoined:'✅ Du bist dabei'
+  changelog:'Versionshinweise',itmBase:'Level geschafft ({0})',itmStreak:'🔥 {0} in Folge {1}',itmTime:'⏱ Zeitbonus {0} / {1}',itmTimeMiss:'⏱ {0} (Ziel {1} verpasst)',prevBest:'Bisherige Bestleistung abgezogen',buyAsk:'{0} für 1 Tipp ausgeben?\nDein Guthaben: {1}',buyYes:'Ja, kaufen',buyCancel:'Abbrechen',scoreTotal:'Gesamt: {0}',buyNo:'Ein Tipp kostet {0}',ptsUp:'⬆️ Neue Bestleistung für dieses Level: {0} → {1}',ptsKeep:'Verdienst unverändert (Best in diesem Level: {0})',rankAhead:'{0} ist {1} voraus',rank:'🏆 Rangliste',nameFig:'Mit welcher Figur willst du spielen?',lvShort:'Lv {0}',resetAsk:'Willst du das Level wirklich neu starten?\n(Verlorene Leben kommen nicht zurück.)',resetYes:'Ja, neu starten',updTitle:'🔄 Neue Version {0} verfügbar!',updBtn:'Jetzt aktualisieren',updFile:'Neue Version öffnen',hintCap:'Höchstens {0} Tipps pro Level',rankOn:'🟢 {0} im Spiel',rankOn1:'Gerade im Spiel',adminKick:'"{0}" entfernen und sperren?',adminBanned:'Gesperrt (♻ = rückgängig)',adminOff:'Admin-Modus verlassen?',nameTitle:'Wie heißt du?',nameText:'Dieser Name erscheint in der Rangliste für andere Spieler. Wird nur einmal gefragt; später unter 🏆 änderbar.',nameOk:'Los',rankSeen:'{0} andere Spieler gesehen',rankNow:'Du bist Platz {0} von {1} Spielern',scoreBase:'⭐ +{0} Punkte ({1})',lost0:'kein Leben verloren',lost1:'1 Leben verloren',lost2:'2 Leben verloren',streakLine:'🔥 {0} Level in Folge: +{1} Bonus',noPts:'Level schon geschafft: keine Punkte',buyOk:'🛒 +1 Tipp gekauft!',rankName:'Dein Name',rankJoin:'In Rangliste zeigen',rankLeave:'Verstecken',rankHint:'Ein öffentlicher Raum: alle sehen Name und Anzahl geschaffter Level. Internet nötig.',rankConn:'Verbinde…',rankOnline:'🟢 Verbunden',rankOffline:'🔴 Keine Verbindung (Internet?)',rankEmpty:'Noch niemand.',rankDone:'{0} Level',rankFin:'🏁 500/500',rankHidden:'Du bist versteckt',rankJoined:'✅ Du bist dabei'
  }
 };
 const CHANGELOG={
+ '1.14.0':{
+  tr:['İsim sorulurken figür de seçilir','Yumurtasız civciv figürü kaldırıldı','Sıralamada herkesin hangi levelde olduğu görünür','🔄 baştan başlatma için onay sorulur'],
+  en:['The first-launch name prompt now also asks for your figure','Removed the chick figure that was not in an egg','The ranking shows which level everyone is on','🔄 restart now asks for confirmation'],
+  de:['Beim Namen wird auch die Figur gewählt','Die Küken-Figur ohne Ei wurde entfernt','Die Rangliste zeigt, in welchem Level jeder ist','🔄 Neustart fragt jetzt nach']
+ },
  '1.13.0':{
   tr:['Puanlar artık euro (€): her bölüm sonunda kazanç tek tek gösterilir (bölüm, seri, süre bonusu) ve her kalem için bozuk para sesi çalar','Süre bonusu: zorluk kademesine göre 1 / 2 / 3 / 4 / 5 dakika içinde bitirirsen +100 €','Seri ⭐ yıldızlarla gösterilir (en fazla 5)','İpucu satın alırken onay sorulur'],
   en:['Points are now euros (€): each level end itemizes your earnings (level, streak, time bonus) with a coin sound for each line','Time bonus: finish within 1 / 2 / 3 / 4 / 5 minutes depending on difficulty for +€100','Streak shown with ⭐ stars (up to 5)','Buying a hint now asks for confirmation'],
@@ -439,7 +455,7 @@ const PALETTES={
  pastel:['#ff9e8f','#ffd36b','#b5e47a','#6fd9b8','#7dc4ff','#9b8cff','#e58ee6','#ff8fbf','#d2a679','#aab4c2']
 };
 const GNOME_SVG='<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="97" rx="26" ry="3" fill="#0003"/><rect x="36" y="80" width="10" height="13" rx="3" fill="#546e7a"/><rect x="54" y="80" width="10" height="13" rx="3" fill="#546e7a"/><path d="M31 91Q31 85 40 86L47 87Q49 93 47 96H32Q30 95 31 91Z" fill="#5d4037"/><path d="M69 91Q69 85 60 86L53 87Q51 93 53 96H68Q70 95 69 91Z" fill="#5d4037"/><path d="M33 58Q50 52 67 58L72 84H28Z" fill="#1e88e5"/><rect x="28" y="76" width="44" height="5" fill="#4e342e"/><rect x="46" y="75.5" width="8" height="6" rx="1" fill="#ffc107"/><ellipse cx="27" cy="72" rx="5" ry="11" transform="rotate(12 27 72)" fill="#1565c0"/><ellipse cx="73" cy="72" rx="5" ry="11" transform="rotate(-12 73 72)" fill="#1565c0"/><circle cx="24" cy="83" r="4.2" fill="#ffd2a8"/><circle cx="76" cy="83" r="4.2" fill="#ffd2a8"/><path d="M50 2C55 13 63 24 70 35H30C37 24 45 13 50 2Z" fill="#e53935"/><ellipse cx="50" cy="35" rx="22" ry="4.2" fill="#b71c1c"/><circle cx="50" cy="44" r="10" fill="#ffd2a8"/><path d="M37 45Q35 72 50 74Q65 72 63 45Q56 56 50 54Q44 56 37 45Z" fill="#fff" stroke="#d6d6d6" stroke-width="1.2"/><circle cx="50" cy="46" r="3.4" fill="#f08a7a"/><circle cx="45.5" cy="41.5" r="1.5" fill="#333"/><circle cx="54.5" cy="41.5" r="1.5" fill="#333"/><circle cx="40" cy="64" r="1.6" fill="#ffc107"/><circle cx="60" cy="64" r="0" fill="#ffc107"/></svg>';
-const SKINS=['🐔','🐥','🐓','🐣',GNOME_SVG];
+const SKINS=['🐔','🐓','🐣',GNOME_SVG];
 const XSVG='<svg class="xs" viewBox="0 0 100 100"><path d="M25 25L75 75M75 25L25 75" stroke="#fff" stroke-width="15" stroke-linecap="round" fill="none"/></svg>';
 const LANGS={de:'Deutsch',en:'English',tr:'Türkçe'};
 
@@ -451,13 +467,14 @@ function defaultLang(){
   return LANGS[l]?l:'tr';
 }
 function loadSave(){
-  const def={done:{},score:0,spent:0,streak:0,skin:0,hints:5,autoX:false,cur:1,lang:'de',mode:'auto',accent:'peach',palette:'vivid',sound:true,
+  const def={done:{},score:0,spent:0,streak:0,skin:0,skinV:0,hints:5,autoX:false,cur:1,lang:'de',mode:'auto',accent:'peach',palette:'vivid',sound:true,
     phraseChicken:'Du bist der Beste, Arschloch!',phraseEnd:'Du bist ein Depp!',phrases:null,voiceURI:'',rate:1,pitch:1,langV:'',phraseNo:'Du hast keine Chance!',voiceV:0,voiceMode:'studio'};
   let s=null;try{s=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){}
   const o=Object.assign(def,(s&&s.done)?s:{});
   if(!Array.isArray(o.phrases)) o.phrases=[o.phraseChicken||'Du bist der Beste, Arschloch!','Super gemacht!','Genau richtig!'];
   if(o.voiceMode==='studio'||!(o.voiceMode==='natural'||o.voiceMode==='lively'||o.voiceMode==='phone')) o.voiceMode='natural';
   if(o.voiceV!==2){o.rate=1.12;o.pitch=0.78;o.voiceURI='';o.voiceV=2}   // erkek ve coşkulu varsayılan ses
+  if(o.skinV!==2){o.skin=[0,0,1,2,3][o.skin]||0;o.skinV=2}   // 🐥 kaldırıldı: eski indeksleri kaydır
   if(o.langV!==VERSION){o.lang='de';o.langV=VERSION}   // her yeni sürümde ilk açılış Almanca
   return o;
 }
@@ -501,9 +518,9 @@ function recolor(){
 }
 
 const FIG_NAMES={
- tr:[['tavuk','Tavuklar'],['civciv','Civcivler'],['horoz','Horozlar'],['civciv','Civcivler'],['cüce','Cüceler']],
- en:[['chicken','Chickens'],['chick','Chicks'],['rooster','Roosters'],['chick','Chicks'],['gnome','Gnomes']],
- de:[['Huhn','Hühner'],['Küken','Küken'],['Hahn','Hähne'],['Küken','Küken'],['Wichtel','Wichtel']]};
+ tr:[['tavuk','Tavuklar'],['horoz','Horozlar'],['civciv','Civcivler'],['cüce','Cüceler']],
+ en:[['chicken','Chickens'],['rooster','Roosters'],['chick','Chicks'],['gnome','Gnomes']],
+ de:[['Huhn','Hühner'],['Hahn','Hähne'],['Küken','Küken'],['Wichtel','Wichtel']]};
 function figText(str){const f=(FIG_NAMES[save.lang]||FIG_NAMES.en)[save.skin]||(FIG_NAMES.en)[0];return str.replace(/\{s\}/g,f[0]).replace(/\{p\}/g,f[1])}
 function applyTexts(){
   document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
@@ -1533,7 +1550,7 @@ function buildSettings(){
   [['vivid','palVivid'],['pastel','palPastel']].forEach(([k,lab])=>
     chip(P,t(lab),save.palette===k,()=>{save.palette=k;persist();recolor();buildSettings()}));
   const S=$('setSkin');S.innerHTML='';
-  SKINS.forEach((s,i)=>chip(S,'',save.skin===i,()=>{save.skin=i;persist();render();renderMini();applyTexts();buildSettings()},b=>{b.classList.add('skin');b.innerHTML=s;b.title=i===4?'Wichtel':''}));
+  SKINS.forEach((s,i)=>chip(S,'',save.skin===i,()=>{save.skin=i;persist();render();renderMini();applyTexts();buildSettings()},b=>{b.classList.add('skin');b.innerHTML=s;b.title=i===3?'Wichtel':''}));
   const X=$('setAutoX');X.innerHTML='';
   chip(X,t('on'),save.autoX,()=>{save.autoX=true;persist();buildSettings()});
   chip(X,t('off'),!save.autoX,()=>{save.autoX=false;persist();buildSettings()});
@@ -1591,7 +1608,9 @@ $('btnHint').onclick=hint;
 $('btnBuy').onclick=buyHint;
 $('buyYes').onclick=buyConfirm;
 $('buyNo').onclick=()=>$('buyOv').classList.remove('show');
-$('btnReset').onclick=reset;
+$('btnReset').onclick=()=>{if(won) return;$('resetText').textContent=t('resetAsk');$('resetOv').classList.add('show')};
+$('resetYes').onclick=()=>{$('resetOv').classList.remove('show');reset()};
+$('resetNo').onclick=()=>$('resetOv').classList.remove('show');
 $('btnUpd').onclick=doUpdate;
 $('btnNext').onclick=()=>{if(newVer&&sameOrigin(updBase())){doUpdate();return}startLevel(G.level+1)};
 $('btnReplay').onclick=()=>startLevel(G.level);
@@ -1606,8 +1625,13 @@ function mpId(){if(!save.mpId){save.mpId=Math.random().toString(36).slice(2,10);
 function mpName(){return save.mpName||''}
 function mpReady(){return !!save.mpNameSet}
 if(!save.mpNameSet&&save.mpName&&!/^Huhn\d\d$/.test(save.mpName)){save.mpNameSet=true;persist()}   // eski sürümde elle girilmiş ad
+function buildNameSkins(){
+  const B=$('nameSkins');if(!B) return;B.innerHTML='';
+  SKINS.forEach((sk,i)=>chip(B,'',save.skin===i,()=>{save.skin=i;persist();render();renderMini();applyTexts();buildNameSkins()},b=>{b.classList.add('skin');b.innerHTML=sk}));
+}
 function askName(){
   if(mpReady()) return;
+  buildNameSkins();
   const i=$('nameInp');i.value='';$('nameOv').classList.add('show');setTimeout(()=>{try{i.focus()}catch(e){}},200);
 }
 function saveName(){
@@ -1716,8 +1740,9 @@ function rankRow(p,pos,adm){
   const b=document.createElement('span');b.className='nm';b.textContent=p.n;
   const onl=(p.id===mpId())?(MP.status==='on'&&!document.hidden):!!MP.online[p.id];
   const dot=document.createElement('span');dot.className='dot';dot.textContent=onl?'🟢':'⚪';dot.title=onl?t('rankOn1'):'';
+  const lv=document.createElement('span');lv.className='lv';lv.textContent=p.c>=MAXL?'🏁':t('lvShort',Math.min(MAXL,(p.c||0)+1));
   const c=document.createElement('span');c.className='sc';c.textContent=eur(p.s||0);
-  d.append(a,dot,b,c);
+  d.append(a,dot,b,lv,c);
   if(adm&&save.admin&&p.id!==mpId()){
     const x=document.createElement('button');x.textContent='🗑';x.className='kick';
     x.onclick=()=>{if(confirm(t('adminKick',p.n))) adminKick(p.id,p.n)};d.appendChild(x);
