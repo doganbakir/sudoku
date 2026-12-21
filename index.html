@@ -109,6 +109,12 @@
   .rk.me{outline:2px solid var(--accent);font-weight:700}
   .rk .pos{width:28px;text-align:center;font-size:18px;flex:none}
   #winScore{font-size:60px;font-weight:900;color:#ffb300;text-shadow:0 0 16px #ffc10099,0 3px 0 #b36b0055;margin:2px 0;min-height:68px;line-height:1.1;display:flex;align-items:center;justify-content:center}
+  #winItems{margin:4px 0;text-align:left}
+  .itm{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;margin:4px 0;border-radius:12px;background:var(--soft);font-weight:700;animation:itmin .35s ease-out}
+  .itm.miss{opacity:.5;font-weight:500}
+  .itm .amt{color:#e08a00;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .itm.neg .amt{color:#c62828}
+  @keyframes itmin{from{opacity:0;transform:translateX(-24px) scale(.96)}to{opacity:1;transform:none}}
   #winScore.pop,.rk .sc.pop{animation:popk .22s ease-out}
   @keyframes popk{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
   .rk .sc{display:inline-block}
@@ -145,7 +151,7 @@
 
 <div class="bar">
   <button class="btn" id="btnHint">💡<span class="badge" id="hintCount">0</span></button>
-  <button class="btn" id="btnBuy">🛒<span class="badge" id="buyCost" style="background:#f9a825;color:#3b2a00;font-size:12px">500</span></button>
+  <button class="btn" id="btnBuy">🛒<span class="badge" id="buyCost" style="background:#f9a825;color:#3b2a00;font-size:12px">500€</span></button>
   <button class="btn" id="btnReset">🔄</button>
 </div>
 <div id="scoreLine" style="margin-top:12px;font-size:16px;font-weight:700;text-align:center"></div>
@@ -157,6 +163,7 @@
   <h2 data-i18n="winTitle"></h2>
   <p id="winText"></p>
   <div id="updBox" style="display:none;margin:0 0 10px;padding:10px;border-radius:14px;background:#ffc10033;font-weight:700"><div id="updText"></div><button class="primary" id="btnUpd" style="margin-top:8px"></button></div>
+  <div id="winItems"></div>
   <div id="winScore"></div>
   <div id="winTotal" style="font-size:14px;opacity:.85;margin-bottom:6px;min-height:18px"></div>
   <p id="winExtra" style="font-weight:700;line-height:1.6"></p>
@@ -171,6 +178,14 @@
   <h2 data-i18n="overTitle"></h2>
   <p data-i18n="overText"></p>
   <button class="primary" id="btnRetry" data-i18n="retry"></button>
+</div></div>
+
+<!-- İpucu satın alma onayı -->
+<div class="overlay" id="buyOv"><div class="modal">
+  <h2>💡 🛒</h2>
+  <p id="buyText" style="font-size:16px;margin:8px 0 14px;white-space:pre-line"></p>
+  <button class="primary" id="buyYes" data-i18n="buyYes"></button>
+  <button class="primary alt" id="buyNo" data-i18n="buyCancel" style="margin-top:8px"></button>
 </div></div>
 
 <!-- İsim sorusu (ilk açılış) -->
@@ -228,7 +243,7 @@
 </div></div>
 
 <script>
-const VERSION='1.12.0';
+const VERSION='1.13.0';
 // GitHub'a yüklediğin adresi buraya yaz (ör. 'https://KULLANICI.github.io/REPO/' ya da ham dosya adresi).
 // GitHub Pages'ten açılıyorsa boş bırakılabilir: oyun kendi adresini kontrol eder.
 const UPDATE_URL='';
@@ -255,7 +270,7 @@ const I18N={
   accent:'Tema rengi',palette:'Bölge renkleri',palVivid:'Canlı',palPastel:'Pastel',icon:'Figür',
   autoX:'Otomatik ✕ (tavuk koyunca engellenen kareleri işaretle)',on:'Açık',off:'Kapalı',
   accPeach:'Şeftali',accRose:'Gül',accSun:'Güneş',accTeal:'Turkuaz',accSlate:'Arduvaz',voiceNatChip:'🎙 Doğal (erkek)',voiceLivChip:'🎙 Coşkulu (erkek)',recTitle:'🎤 Kendi sesin',recHelp:'Gerçek bir "Waaahnsinn!" için kendin ya da Alman bir arkadaşın kaydet. Kayıt varsa her zaman o çalar. 🎤 kaydet (6 sn, tekrar dokun = dur) · 📁 dosya seç · ▶ dinle · 🗑 sil',recEnd:'Bölüm sonu',recNo:'İpucu bitti',recNoMic:'Bu tarayıcıda mikrofon yok. 📁 ile telefondaki bir ses dosyasını seçebilirsin.',recDenied:'Mikrofon izni verilmedi.',recSaved:'✅ Kaydedildi',recBig:'Kayıt çok büyük/kaydedilemedi (max ~1 MB).',recSlot:'Cümle {0}',accOcean:'Okyanus',accForest:'Orman',accGrape:'Üzüm',
-  changelog:'Sürüm notları',rank:'🏆 Sıralama',updTitle:'🔄 Yeni sürüm {0} hazır!',updBtn:'Şimdi güncelle',updFile:'Yeni sürümü aç',ptsUp:'⬆️ Bu bölümde yeni en iyi puan: {0} → {1}',ptsKeep:'Puan değişmedi (bu bölümdeki en iyi: {0})',hintCap:'Bu bölümde en fazla {0} ipucu kullanılabilir',rankOn:'🟢 {0} oyunda',rankOn1:'Şu an oyunda',adminKick:'"{0}" listeden silinsin ve yasaklansın mı?',adminBanned:'Yasaklılar (♻ = geri al)',adminOff:'Admin modundan çıkılsın mı?',nameTitle:'Adın ne?',nameText:'Bu ad sıralamada diğer oyuncularla birlikte görünecek. Sadece bir kez sorulur, sonra 🏆 bölümünden değiştirebilirsin.',nameOk:'Başla',rankSeen:'{0} diğer oyuncu görüldü',rankNow:'Sıralamada {0}. sıradasın ({1} oyuncu)',scoreBase:'⭐ +{0} puan ({1})',lost0:'hiç can gitmedi',lost1:'1 can gitti',lost2:'2 can gitti',streakLine:'🔥 {0} bölüm üst üste: +{1} bonus',scoreTotal:'Toplam: {0} ⭐',noPts:'Bu bölümü daha önce geçmiştin: puan yok',buyOk:'🛒 +1 ipucu aldın!',buyNo:'İpucu için {0} puan gerekiyor',rankAhead:'önünde {0}: {1} puan fazla',rankName:'Adın',rankJoin:'Sıralamada görün',rankLeave:'Gizle',rankHint:'Herkese açık tek oda: oyunu açan ve katılan herkes ad ve tamamlanan bölüm sayısını görür. İnternet gerekir.',rankConn:'Bağlanıyor…',rankOnline:'🟢 Bağlı',rankOffline:'🔴 Bağlantı yok (internet?)',rankEmpty:'Henüz kimse yok.',rankDone:'{0} bölüm',rankFin:'🏁 500/500',rankJoined:'✅ Katıldın',rankHidden:'Gizlisin'
+  changelog:'Sürüm notları',itmBase:'Bölüm geçildi ({0})',itmStreak:'🔥 {0} üst üste {1}',itmTime:'⏱ Süre bonusu {0} / {1}',itmTimeMiss:'⏱ {0} (hedef {1} aşıldı)',prevBest:'Önceki en iyi düşüldü',buyAsk:'1 ipucu için {0} harcansın mı?\nBakiyen: {1}',buyYes:'Evet, satın al',buyCancel:'Vazgeç',scoreTotal:'Toplam: {0}',buyNo:'İpucu için {0} gerekiyor',ptsUp:'⬆️ Bu bölümde yeni en iyi: {0} → {1}',ptsKeep:'Kazanç değişmedi (bu bölümdeki en iyi: {0})',rankAhead:'önünde {0}: {1} fazla',rank:'🏆 Sıralama',updTitle:'🔄 Yeni sürüm {0} hazır!',updBtn:'Şimdi güncelle',updFile:'Yeni sürümü aç',hintCap:'Bu bölümde en fazla {0} ipucu kullanılabilir',rankOn:'🟢 {0} oyunda',rankOn1:'Şu an oyunda',adminKick:'"{0}" listeden silinsin ve yasaklansın mı?',adminBanned:'Yasaklılar (♻ = geri al)',adminOff:'Admin modundan çıkılsın mı?',nameTitle:'Adın ne?',nameText:'Bu ad sıralamada diğer oyuncularla birlikte görünecek. Sadece bir kez sorulur, sonra 🏆 bölümünden değiştirebilirsin.',nameOk:'Başla',rankSeen:'{0} diğer oyuncu görüldü',rankNow:'Sıralamada {0}. sıradasın ({1} oyuncu)',scoreBase:'⭐ +{0} puan ({1})',lost0:'hiç can gitmedi',lost1:'1 can gitti',lost2:'2 can gitti',streakLine:'🔥 {0} bölüm üst üste: +{1} bonus',noPts:'Bu bölümü daha önce geçmiştin: puan yok',buyOk:'🛒 +1 ipucu aldın!',rankName:'Adın',rankJoin:'Sıralamada görün',rankLeave:'Gizle',rankHint:'Herkese açık tek oda: oyunu açan ve katılan herkes ad ve tamamlanan bölüm sayısını görür. İnternet gerekir.',rankConn:'Bağlanıyor…',rankOnline:'🟢 Bağlı',rankOffline:'🔴 Bağlantı yok (internet?)',rankEmpty:'Henüz kimse yok.',rankDone:'{0} bölüm',rankFin:'🏁 500/500',rankJoined:'✅ Katıldın',rankHidden:'Gizlisin'
  },
  en:{
   level:'Level',time:'Time',easy:'Easy',mid:'Medium',hard:'Hard',
@@ -271,7 +286,7 @@ const I18N={
   accent:'Theme color',palette:'Region colors',palVivid:'Vivid',palPastel:'Pastel',icon:'Piece',
   autoX:'Auto ✕ (mark blocked cells when placing a chicken)',on:'On',off:'Off',
   accPeach:'Peach',accRose:'Rose',accSun:'Sun',accTeal:'Teal',accSlate:'Slate',voiceNatChip:'🎙 Natural (male)',voiceLivChip:'🎙 Lively (male)',recTitle:'🎤 Your own voice',recHelp:'For a real "Waaahnsinn!", record it yourself or have a German friend do it. A recording always wins. 🎤 record (6 s, tap again = stop) · 📁 pick file · ▶ play · 🗑 delete',recEnd:'Level end',recNo:'No hints',recNoMic:'No microphone in this browser. Use 📁 to pick an audio file from your phone.',recDenied:'Microphone permission denied.',recSaved:'✅ Saved',recBig:'Recording too big / could not save (max ~1 MB).',recSlot:'Phrase {0}',accOcean:'Ocean',accForest:'Forest',accGrape:'Grape',
-  changelog:'Release notes',rank:'🏆 Ranking',updTitle:'🔄 New version {0} available!',updBtn:'Update now',updFile:'Open new version',ptsUp:'⬆️ New best for this level: {0} → {1}',ptsKeep:'Points unchanged (best for this level: {0})',hintCap:'At most {0} hints per level',rankOn:'🟢 {0} in game',rankOn1:'In game now',adminKick:'Remove and ban "{0}"?',adminBanned:'Banned (♻ = undo)',adminOff:'Leave admin mode?',nameTitle:'What is your name?',nameText:'This name appears in the ranking for other players. Asked only once; you can change it later under 🏆.',nameOk:'Start',rankSeen:'{0} other players seen',rankNow:'You are #{0} of {1} players',scoreBase:'⭐ +{0} points ({1})',lost0:'no life lost',lost1:'1 life lost',lost2:'2 lives lost',streakLine:'🔥 {0} levels in a row: +{1} bonus',scoreTotal:'Total: {0} ⭐',noPts:'You already cleared this level: no points',buyOk:'🛒 +1 hint bought!',buyNo:'A hint costs {0} points',rankAhead:'{0} is ahead by {1} points',rankName:'Your name',rankJoin:'Show me in ranking',rankLeave:'Hide',rankHint:'One public room: everyone who joins sees your name and the number of levels you finished. Needs internet.',rankConn:'Connecting…',rankOnline:'🟢 Connected',rankOffline:'🔴 Not connected (internet?)',rankEmpty:'Nobody yet.',rankDone:'{0} levels',rankFin:'🏁 500/500',rankJoined:'✅ You joined',rankHidden:'You are hidden'
+  changelog:'Release notes',itmBase:'Level cleared ({0})',itmStreak:'🔥 {0} in a row {1}',itmTime:'⏱ Time bonus {0} / {1}',itmTimeMiss:'⏱ {0} (target {1} missed)',prevBest:'Previous best deducted',buyAsk:'Spend {0} on 1 hint?\nYour balance: {1}',buyYes:'Yes, buy',buyCancel:'Cancel',scoreTotal:'Total: {0}',buyNo:'A hint costs {0}',ptsUp:'⬆️ New best for this level: {0} → {1}',ptsKeep:'Earnings unchanged (best for this level: {0})',rankAhead:'{0} is ahead by {1}',rank:'🏆 Ranking',updTitle:'🔄 New version {0} available!',updBtn:'Update now',updFile:'Open new version',hintCap:'At most {0} hints per level',rankOn:'🟢 {0} in game',rankOn1:'In game now',adminKick:'Remove and ban "{0}"?',adminBanned:'Banned (♻ = undo)',adminOff:'Leave admin mode?',nameTitle:'What is your name?',nameText:'This name appears in the ranking for other players. Asked only once; you can change it later under 🏆.',nameOk:'Start',rankSeen:'{0} other players seen',rankNow:'You are #{0} of {1} players',scoreBase:'⭐ +{0} points ({1})',lost0:'no life lost',lost1:'1 life lost',lost2:'2 lives lost',streakLine:'🔥 {0} levels in a row: +{1} bonus',noPts:'You already cleared this level: no points',buyOk:'🛒 +1 hint bought!',rankName:'Your name',rankJoin:'Show me in ranking',rankLeave:'Hide',rankHint:'One public room: everyone who joins sees your name and the number of levels you finished. Needs internet.',rankConn:'Connecting…',rankOnline:'🟢 Connected',rankOffline:'🔴 Not connected (internet?)',rankEmpty:'Nobody yet.',rankDone:'{0} levels',rankFin:'🏁 500/500',rankJoined:'✅ You joined',rankHidden:'You are hidden'
  },
  de:{
   level:'Level',time:'Zeit',easy:'Leicht',mid:'Mittel',hard:'Schwer',
@@ -287,10 +302,15 @@ const I18N={
   accent:'Themenfarbe',palette:'Regionsfarben',palVivid:'Kräftig',palPastel:'Pastell',icon:'Figur',
   autoX:'Auto-✕ (gesperrte Felder beim Setzen eines Huhns markieren)',on:'An',off:'Aus',
   accPeach:'Pfirsich',accRose:'Rose',accSun:'Sonne',accTeal:'Türkis',accSlate:'Schiefer',voiceNatChip:'🎙 Natürlich (männlich)',voiceLivChip:'🎙 Lebhaft (männlich)',recTitle:'🎤 Eigene Stimme',recHelp:'Für ein echtes "Waaahnsinn!" selbst aufnehmen oder einen deutschen Freund. Eine Aufnahme hat immer Vorrang. 🎤 aufnehmen (6 s, nochmal tippen = Stopp) · 📁 Datei wählen · ▶ abspielen · 🗑 löschen',recEnd:'Levelende',recNo:'Keine Tipps',recNoMic:'Kein Mikrofon in diesem Browser. Mit 📁 eine Audiodatei vom Handy wählen.',recDenied:'Mikrofon-Zugriff verweigert.',recSaved:'✅ Gespeichert',recBig:'Aufnahme zu groß / nicht speicherbar (max ~1 MB).',recSlot:'Satz {0}',accOcean:'Ozean',accForest:'Wald',accGrape:'Traube',
-  changelog:'Versionshinweise',rank:'🏆 Rangliste',updTitle:'🔄 Neue Version {0} verfügbar!',updBtn:'Jetzt aktualisieren',updFile:'Neue Version öffnen',ptsUp:'⬆️ Neue Bestpunktzahl für dieses Level: {0} → {1}',ptsKeep:'Punkte unverändert (Best in diesem Level: {0})',hintCap:'Höchstens {0} Tipps pro Level',rankOn:'🟢 {0} im Spiel',rankOn1:'Gerade im Spiel',adminKick:'"{0}" entfernen und sperren?',adminBanned:'Gesperrt (♻ = rückgängig)',adminOff:'Admin-Modus verlassen?',nameTitle:'Wie heißt du?',nameText:'Dieser Name erscheint in der Rangliste für andere Spieler. Wird nur einmal gefragt; später unter 🏆 änderbar.',nameOk:'Los',rankSeen:'{0} andere Spieler gesehen',rankNow:'Du bist Platz {0} von {1} Spielern',scoreBase:'⭐ +{0} Punkte ({1})',lost0:'kein Leben verloren',lost1:'1 Leben verloren',lost2:'2 Leben verloren',streakLine:'🔥 {0} Level in Folge: +{1} Bonus',scoreTotal:'Gesamt: {0} ⭐',noPts:'Level schon geschafft: keine Punkte',buyOk:'🛒 +1 Tipp gekauft!',buyNo:'Ein Tipp kostet {0} Punkte',rankAhead:'{0} ist {1} Punkte voraus',rankName:'Dein Name',rankJoin:'In Rangliste zeigen',rankLeave:'Verstecken',rankHint:'Ein öffentlicher Raum: alle sehen Name und Anzahl geschaffter Level. Internet nötig.',rankConn:'Verbinde…',rankOnline:'🟢 Verbunden',rankOffline:'🔴 Keine Verbindung (Internet?)',rankEmpty:'Noch niemand.',rankDone:'{0} Level',rankFin:'🏁 500/500',rankHidden:'Du bist versteckt',rankJoined:'✅ Du bist dabei'
+  changelog:'Versionshinweise',itmBase:'Level geschafft ({0})',itmStreak:'🔥 {0} in Folge {1}',itmTime:'⏱ Zeitbonus {0} / {1}',itmTimeMiss:'⏱ {0} (Ziel {1} verpasst)',prevBest:'Bisherige Bestleistung abgezogen',buyAsk:'{0} für 1 Tipp ausgeben?\nDein Guthaben: {1}',buyYes:'Ja, kaufen',buyCancel:'Abbrechen',scoreTotal:'Gesamt: {0}',buyNo:'Ein Tipp kostet {0}',ptsUp:'⬆️ Neue Bestleistung für dieses Level: {0} → {1}',ptsKeep:'Verdienst unverändert (Best in diesem Level: {0})',rankAhead:'{0} ist {1} voraus',rank:'🏆 Rangliste',updTitle:'🔄 Neue Version {0} verfügbar!',updBtn:'Jetzt aktualisieren',updFile:'Neue Version öffnen',hintCap:'Höchstens {0} Tipps pro Level',rankOn:'🟢 {0} im Spiel',rankOn1:'Gerade im Spiel',adminKick:'"{0}" entfernen und sperren?',adminBanned:'Gesperrt (♻ = rückgängig)',adminOff:'Admin-Modus verlassen?',nameTitle:'Wie heißt du?',nameText:'Dieser Name erscheint in der Rangliste für andere Spieler. Wird nur einmal gefragt; später unter 🏆 änderbar.',nameOk:'Los',rankSeen:'{0} andere Spieler gesehen',rankNow:'Du bist Platz {0} von {1} Spielern',scoreBase:'⭐ +{0} Punkte ({1})',lost0:'kein Leben verloren',lost1:'1 Leben verloren',lost2:'2 Leben verloren',streakLine:'🔥 {0} Level in Folge: +{1} Bonus',noPts:'Level schon geschafft: keine Punkte',buyOk:'🛒 +1 Tipp gekauft!',rankName:'Dein Name',rankJoin:'In Rangliste zeigen',rankLeave:'Verstecken',rankHint:'Ein öffentlicher Raum: alle sehen Name und Anzahl geschaffter Level. Internet nötig.',rankConn:'Verbinde…',rankOnline:'🟢 Verbunden',rankOffline:'🔴 Keine Verbindung (Internet?)',rankEmpty:'Noch niemand.',rankDone:'{0} Level',rankFin:'🏁 500/500',rankHidden:'Du bist versteckt',rankJoined:'✅ Du bist dabei'
  }
 };
 const CHANGELOG={
+ '1.13.0':{
+  tr:['Puanlar artık euro (€): her bölüm sonunda kazanç tek tek gösterilir (bölüm, seri, süre bonusu) ve her kalem için bozuk para sesi çalar','Süre bonusu: zorluk kademesine göre 1 / 2 / 3 / 4 / 5 dakika içinde bitirirsen +100 €','Seri ⭐ yıldızlarla gösterilir (en fazla 5)','İpucu satın alırken onay sorulur'],
+  en:['Points are now euros (€): each level end itemizes your earnings (level, streak, time bonus) with a coin sound for each line','Time bonus: finish within 1 / 2 / 3 / 4 / 5 minutes depending on difficulty for +€100','Streak shown with ⭐ stars (up to 5)','Buying a hint now asks for confirmation'],
+  de:['Punkte sind jetzt Euro (€): am Levelende wird jeder Posten einzeln gezeigt (Level, Serie, Zeitbonus), jeweils mit Münzsound','Zeitbonus: Schaffst du es je nach Schwierigkeit in 1 / 2 / 3 / 4 / 5 Minuten, gibt es +100 €','Serie wird mit ⭐ Sternen angezeigt (bis 5)','Beim Tipp-Kauf wird nachgefragt']
+ },
  '1.12.0':{
   tr:['Otomatik güncelleme kontrolü: yeni sürüm varsa bölüm sonunda uyarı çıkar ve \"Sonraki bölüm\" ile sayfa yenilenir (ilerleme korunur)','Oyun açılırken yeni sürüm varsa kendiliğinden yenilenir'],
   en:['Automatic update check: if a new version exists you get a notice at level end and \"Next level\" reloads the page (progress is kept)','If a new version exists when the game opens, it reloads by itself'],
@@ -496,21 +516,32 @@ function applyTexts(){
   renderMini();
 }
 const HINT_COST=500,HINT_MAX=3;
+const TIME_LIM=[60,120,180,240,300],TIME_BONUS=100;     // zorluk kademesine göre süre hedefi (sn)
+const LOCALES={de:'de-DE',tr:'tr-TR',en:'en-US'};
+function eur(n){n=Math.round(n||0);return n.toLocaleString(LOCALES[save.lang]||'de-DE')+' €'}
+function stars(n){const k=Math.min(Math.max(n||0,0),5);return '⭐'.repeat(k)+'☆'.repeat(5-k)}
 const levelHints={};
 let winAnim=null,scoreT=null,scoreTO=null;
 function updateScoreUI(){
   const bal=(save.score||0)-(save.spent||0);
-  let tx='⭐ '+(save.score||0);
-  if(save.spent) tx+=' (💰 '+bal+')';
-  if(save.streak>0) tx+=' · 🔥 '+save.streak;
-  const el=$('scoreLine');if(el) el.textContent=tx;
+  let tx='💶 '+eur(bal);
+  if(save.spent) tx+=' (🏆 '+eur(save.score||0)+')';
+  if(save.streak>0) tx+='\n🔥 '+stars(save.streak)+(save.streak>5?' ×'+save.streak:'');
+  const el=$('scoreLine');if(el){el.textContent=tx;el.style.whiteSpace='pre-line'}
   const b=$('btnBuy');if(b) b.classList.toggle('dis',bal<HINT_COST);
 }
 function buyHint(){
   if(won||over) return;
   const bal=(save.score||0)-(save.spent||0);
   if((levelHints[G.level]||0)>=HINT_MAX){$('msg').textContent=t('hintCap',HINT_MAX);return}
-  if(bal<HINT_COST){$('msg').textContent=t('buyNo',HINT_COST);return}
+  if(bal<HINT_COST){$('msg').textContent=t('buyNo',eur(HINT_COST));return}
+  $('buyText').textContent=t('buyAsk',eur(HINT_COST),eur(bal));
+  $('buyOv').classList.add('show');
+}
+function buyConfirm(){
+  $('buyOv').classList.remove('show');
+  const bal=(save.score||0)-(save.spent||0);
+  if(bal<HINT_COST||won||over) return;
   save.spent=(save.spent||0)+HINT_COST;save.hints++;persist();
   $('msg').textContent=t('buyOk');updateScoreUI();$('hintCount').textContent=save.hints;
 }
@@ -1344,23 +1375,34 @@ function pop(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add
 function winMeSc(){return document.querySelector('#winRank .rk.me .sc')}
 function animateScore(){
   const el=$('winScore');clearInterval(scoreT);clearTimeout(scoreTO);
+  const box=$('winItems');box.innerHTML='';
   $('winTotal').textContent='';el.textContent='';
   if(!winAnim||winAnim.gain<=0) return;
-  const {from,to,gain}=winAnim;
-  const sc=winMeSc();if(sc) sc.textContent='⭐ '+from;
-  el.textContent='+0';
-  const steps=Math.min(18,Math.max(6,Math.ceil(gain/10)));let i=0;
-  scoreTO=setTimeout(()=>{
+  const {from,to,gain,items}=winAnim;
+  const sc=winMeSc();if(sc) sc.textContent=eur(from);
+  el.textContent='+'+eur(0);
+  let acc=0,idx=0;
+  const next=()=>{
+    if(idx>=items.length){scoreTO=setTimeout(()=>flyCoins(el,sc,from,to,gain),500);return}
+    const it=items[idx++];
+    const row=document.createElement('div');row.className='itm'+(it.miss?' miss':'')+(it.pts<0?' neg':'');
+    const l=document.createElement('span');l.textContent=it.txt;
+    const a=document.createElement('span');a.className='amt';a.textContent=it.miss?'—':(it.pts>0?'+':'')+eur(it.pts);
+    row.append(l,a);box.appendChild(row);
+    if(!it.pts){scoreTO=setTimeout(next,450);return}
+    const steps=Math.min(10,Math.max(4,Math.ceil(Math.abs(it.pts)/15)));let i=0;const start=acc;
     scoreT=setInterval(()=>{
-      i++;el.textContent='+'+(i>=steps?gain:Math.round(gain*i/steps));pop(el);sfx('coin');
-      if(i>=steps){clearInterval(scoreT);scoreTO=setTimeout(()=>flyCoins(el,sc,from,to,gain),500)}
-    },80);
-  },300);
+      i++;const v=i>=steps?start+it.pts:Math.round(start+it.pts*i/steps);
+      el.textContent='+'+eur(Math.max(0,v));pop(el);sfx(it.pts>0?'coin':'xoff');
+      if(i>=steps){clearInterval(scoreT);acc=start+it.pts;scoreTO=setTimeout(next,380)}
+    },75);
+  };
+  scoreTO=setTimeout(next,350);
 }
 function flyCoins(src,sc,from,to,gain){
   const done=()=>{
-    if(sc){sc.textContent='⭐ '+to;pop(sc);const r=sc.closest('.rk');if(r){r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash')}}
-    $('winTotal').textContent=t('scoreTotal',to);sfx('coinEnd');
+    if(sc){sc.textContent=eur(to);pop(sc);const r=sc.closest('.rk');if(r){r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash')}}
+    $('winTotal').textContent=t('scoreTotal',eur(to));sfx('coinEnd');
   };
   if(!sc||!src.animate||!sc.getBoundingClientRect){done();return}
   const a=src.getBoundingClientRect(),b=sc.getBoundingClientRect();
@@ -1378,7 +1420,7 @@ function flyCoins(src,sc,from,to,gain){
     ],{duration:760,delay:k*75,easing:'ease-in',fill:'both'});
     an.onfinish=()=>{
       c.remove();arrived++;
-      sc.textContent='⭐ '+(arrived>=n?to:Math.round(from+gain*arrived/n));pop(sc);
+      sc.textContent=eur(arrived>=n?to:Math.round(from+gain*arrived/n));pop(sc);
       if(arrived>=n) done(); else sfx('coin');
     };
   }
@@ -1403,19 +1445,25 @@ function checkWin(){
     const base=[100,50,25][lost];
     if(first) save.streak=(save.streak||0)+1;   // seri sadece yeni bölümlerle artar; tekrar oynama seriyi büyütmez
     const bonus=[0,0,100,300,400,500][Math.min(save.streak||0,5)];
-    const pts=base+bonus;
+    const tier=tierOf(G.level),lim=TIME_LIM[tier];
+    const inTime=seconds<=lim,tb=inTime?TIME_BONUS:0;
+    const pts=base+bonus+tb;
     save.lvlPts=save.lvlPts||{};
     const old=save.lvlPts[G.level]||0,from=save.score||0;
     if(pts>old){save.lvlPts[G.level]=pts;save.score=from+(pts-old)}
-    winAnim={from,to:save.score,gain:save.score-from};
-    extra.push(t('scoreBase',base,t('lost'+lost)));
-    if(bonus) extra.push(t('streakLine',save.streak,bonus));
-    if(old&&pts>old) extra.push(t('ptsUp',old,pts));
-    else if(old) extra.push(t('ptsKeep',old));
+    const items=[{txt:t('itmBase',t('lost'+lost)),pts:base}];
+    if(save.streak>=2&&bonus) items.push({txt:t('itmStreak',save.streak,stars(save.streak)),pts:bonus});
+    else if(save.streak>0) items.push({txt:'🔥 '+stars(save.streak),pts:0,miss:true});
+    items.push(inTime?{txt:t('itmTime',fmt(seconds),fmt(lim)),pts:tb}:{txt:t('itmTimeMiss',fmt(seconds),fmt(lim)),pts:0,miss:true});
+    if(old&&pts>old) items.push({txt:t('prevBest'),pts:-old});
+    winAnim={from,to:save.score,gain:save.score-from,items};
+    if(old&&pts>old) extra.push(t('ptsUp',eur(old),eur(pts)));
+    else if(old) extra.push(t('ptsKeep',eur(old)));
     delete levelHints[G.level];
   }
   if(first&&tierOf(G.level)===4){save.hints++;extra.push(t('bonusHint'))}
   save.lastWin=Date.now();persist();mpPublish();checkUpdate(false);
+  updateScoreUI();
   $('hintCount').textContent=save.hints;
   $('winIcon').innerHTML=SKINS[save.skin];
   $('winScore').textContent='';$('winTotal').textContent='';
@@ -1541,6 +1589,8 @@ $('btnWipe').onclick=()=>{
 };
 $('btnHint').onclick=hint;
 $('btnBuy').onclick=buyHint;
+$('buyYes').onclick=buyConfirm;
+$('buyNo').onclick=()=>$('buyOv').classList.remove('show');
 $('btnReset').onclick=reset;
 $('btnUpd').onclick=doUpdate;
 $('btnNext').onclick=()=>{if(newVer&&sameOrigin(updBase())){doUpdate();return}startLevel(G.level+1)};
@@ -1657,7 +1707,7 @@ function myRankText(){
   let s=t('rankNow',i+1,l.length);
   if(prev&&prev>i+1) s+=' ⬆️ ('+prev+'. → '+(i+1)+'.)';
   else if(prev&&prev<i+1) s+=' ⬇️ ('+prev+'. → '+(i+1)+'.)';
-  if(i>0) s+=' · '+t('rankAhead',l[i-1].n,(l[i-1].s||0)-(l[i].s||0));
+  if(i>0) s+=' · '+t('rankAhead',l[i-1].n,eur((l[i-1].s||0)-(l[i].s||0)));
   return s;
 }
 function rankRow(p,pos,adm){
@@ -1666,7 +1716,7 @@ function rankRow(p,pos,adm){
   const b=document.createElement('span');b.className='nm';b.textContent=p.n;
   const onl=(p.id===mpId())?(MP.status==='on'&&!document.hidden):!!MP.online[p.id];
   const dot=document.createElement('span');dot.className='dot';dot.textContent=onl?'🟢':'⚪';dot.title=onl?t('rankOn1'):'';
-  const c=document.createElement('span');c.className='sc';c.textContent='⭐ '+(p.s||0);
+  const c=document.createElement('span');c.className='sc';c.textContent=eur(p.s||0);
   d.append(a,dot,b,c);
   if(adm&&save.admin&&p.id!==mpId()){
     const x=document.createElement('button');x.textContent='🗑';x.className='kick';
