@@ -69,6 +69,7 @@
   .timer{font-variant-numeric:tabular-nums}
   .msg{min-height:36px;margin-top:10px;font-size:14px;opacity:.9;text-align:center;max-width:540px}
 
+  #wipeOv,#resetOv,#buyOv,#nameOv{z-index:50}
   .overlay{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
   .overlay.show{display:flex}
   .modal{touch-action:pan-y;overscroll-behavior:contain;background:var(--card);color:var(--ink);border-radius:22px;padding:20px;max-width:520px;width:100%;max-height:88vh;overflow:auto;text-align:center}
@@ -262,7 +263,7 @@
 </div></div>
 
 <script>
-const VERSION='1.14.1';
+const VERSION='1.14.2';
 // GitHub'a yüklediğin adresi buraya yaz (ör. 'https://KULLANICI.github.io/REPO/' ya da ham dosya adresi).
 // GitHub Pages'ten açılıyorsa boş bırakılabilir: oyun kendi adresini kontrol eder.
 const UPDATE_URL='';
@@ -325,6 +326,11 @@ const I18N={
  }
 };
 const CHANGELOG={
+ '1.14.2':{
+  tr:['Sıfırlama uyarısı artık ayarların üstünde görünür','Sıfırlamadan sonra puan vermeme hatası düzeltildi'],
+  en:['The reset warning now appears above settings','Fixed no points being awarded after a reset'],
+  de:['Die Reset-Warnung erscheint jetzt über den Einstellungen','Fehler behoben: nach einem Reset gab es keine Punkte']
+ },
  '1.14.1':{
   tr:['Sıralamada isimler tekrar görünür','Seri en fazla 5 olur (⭐ sayısı 5\'i geçmez)','İlerlemeyi sıfırlarken uyarı penceresi (3 sn bekleme ile) çıkar','Ayarlardaki \"tavuk\" yazıları seçtiğin figüre göre değişir'],
   en:['Names are visible again in the ranking','Streak is capped at 5 (⭐ never exceeds 5)','Resetting progress shows a warning window (with a 3 s delay)','\"Chicken\" texts in settings follow the figure you picked'],
@@ -488,6 +494,8 @@ function loadSave(){
   if(o.voiceMode==='studio'||!(o.voiceMode==='natural'||o.voiceMode==='lively'||o.voiceMode==='phone')) o.voiceMode='natural';
   if(o.voiceV!==2){o.rate=1.12;o.pitch=0.78;o.voiceURI='';o.voiceV=2}   // erkek ve coşkulu varsayılan ses
   if(o.streak>5) o.streak=5;
+  if(o.lvlPts){for(const k in o.lvlPts) if(o.done[k]===undefined) delete o.lvlPts[k]}   // sıfırlamadan kalan eski bölüm puanlarını temizle
+  if(!Object.keys(o.done).length){o.lvlPts={};o.score=0;o.spent=0;o.streak=0}
   if(o.skinV!==2){o.skin=[0,0,1,2,3][o.skin]||0;o.skinV=2}   // 🐥 kaldırıldı: eski indeksleri kaydır
   if(o.langV!==VERSION){o.lang='de';o.langV=VERSION}   // her yeni sürümde ilk açılış Almanca
   return o;
@@ -1480,7 +1488,7 @@ function checkWin(){
     const inTime=seconds<=lim,tb=inTime?TIME_BONUS:0;
     const pts=base+bonus+tb;
     save.lvlPts=save.lvlPts||{};
-    const old=save.lvlPts[G.level]||0,from=save.score||0;
+    const old=first?0:(save.lvlPts[G.level]||0),from=save.score||0;   // ilk geçişte eski kayıt sayılmaz
     if(pts>old){save.lvlPts[G.level]=pts;save.score=from+(pts-old)}
     const items=[{txt:t('itmBase',t('lost'+lost)),pts:base}];
     if(save.streak>=2&&bonus) items.push({txt:t('itmStreak',save.streak,stars(save.streak)),pts:bonus});
